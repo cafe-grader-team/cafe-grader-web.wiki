@@ -20,8 +20,14 @@ cafe@grader:~$ sudo apt upgrade
 
 Next, install all required package via apt
 ```
-cafe@grader:~$ sudo apt install apache2 apache2-dev g++ mysql-server git openjdk-18-jdk software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs
+cafe@grader:~$ sudo apt install apache2 apache2-dev mysql-server git software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs
 ```
+
+We also need to install package for supported programming languages.
+```
+cafe@grader:~$ sudo apt install ghc g++ openjdk-18-jdk fpc php-cli php-readline golang-go cargo
+```
+
 
 # Install RVM
 
@@ -207,3 +213,14 @@ Be noted that the directory `~/cafe_grader/judge/isolate_submission` will be fil
 # Setup apache and phusion passenger
 Please follow the guide shown in <https://www.phusionpassenger.com/docs/tutorials/deploy_to_production/>
 
+# Langauge Setup
+Currently, cafe-grader supports following languages.
+1. c, cpp
+2. python
+3. java
+4. haskell
+5. ruby
+6. go
+7. rust
+8. php
+9. pascal
