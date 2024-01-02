@@ -224,3 +224,5 @@ Currently, cafe-grader supports following languages.
 7. rust
 8. php
 9. pascal
+
+See [[Language Setup|Language-Setup]] page for more detail.
