@@ -20,7 +20,7 @@ cafe@grader:~$ sudo apt upgrade
 
 Next, install all required package via apt
 ```
-cafe@grader:~$ sudo apt install apache2 apache2-dev mysql-server git software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs
+cafe@grader:~$ sudo apt install apache2 apache2-dev mysql-server git software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs postgresql postgresql-server-dev-all
 ```
 
 We also need to install package for supported programming languages.
