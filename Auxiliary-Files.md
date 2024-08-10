@@ -1,0 +1,6 @@
+A problem may have many auxiliary files, associated with a dataset of the problem. There are 4 types of auxiliary files: 
+
+* Checker - A program that is responsible for calculating score of the output of the contestant. With checker, the problem setter can allow 
+* Managers - Source files that is visible, during both the compilation phase and evaluation phase to the submission of the contestant. Typical use case is when the contestant submit a source file containing only function definition and the managers contain the `main()` function that calls the functions of the contestant. When using manager, the problem setter must indicate the file that is considered the main file to be compiled. 
+* Data Files - A file that is only available to the evaluation phase. The file is available read-only and the same file is available to every testcase of the submission. Typically, this file provides a static file that the submission must read to do something.
+* Initializer - A program that is executed only once per worker host in the system. In a problem that the submission must interact with other components, the initializers are used to do some initialization. Typical use case is for database problem where the initializer are used to load the data to the database. This is required because each worker may be in different host.
