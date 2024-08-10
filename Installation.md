@@ -180,7 +180,7 @@ These step must be done only on the db/web host. For grader process hosts, pleas
 
 5. Rails need a master key file to be created at `config/master.key`. This can be set up easily by 
    ```
-   cafe@grader:~/cafe_grader/web$ rails -e production credentials:edit
+   cafe@grader:~/cafe_grader/web$ rails credentials:edit
    ```
    Noted that you might need to set an EDITOR environment variable. In that case, invoke the command by `EDITOR=nano rails -e production credentials:edit`
 5. Setup the database
