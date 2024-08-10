@@ -1,19 +1,19 @@
 # Overview
 A problem may have many auxiliary files, associated with a dataset of the problem. There are 4 types of auxiliary files: 
 
-* Checker - A program that is responsible for calculating score of the output of the contestant. With checker, the problem setter can allow 
-* Managers - Source files that is visible, during both the compilation phase and evaluation phase to the submission of the contestant. Typical use case is when the contestant submit a source file containing only function definition and the managers contain the `main()` function that calls the functions of the contestant. When using manager, the problem setter must indicate the file that is considered the main file to be compiled. 
-* Data Files - A file that is only available to the evaluation phase. The file is available read-only and the same file is available to every testcase of the submission. Typically, this file provides a static file that the submission must read to do something.
-* Initializer - A program that is executed only once per worker host in the system. In a problem that the submission must interact with other components, the initializers are used to do some initialization. Typical use case is for database problem where the initializer are used to load the data to the database. This is required because each worker may be in different host.
+* *Checker*- A program that is responsible for calculating score of the output of the contestant. With checker, the problem setter can allow 
+* *Managers* - Source files that is visible, during both the compilation phase and evaluation phase to the submission of the contestant. Typical use case is when the contestant submit a source file containing only function definition and the managers contain the `main()` function that calls the functions of the contestant. When using manager, the problem setter must indicate the file that is considered the main file to be compiled. 
+* *Data Files* - A file that is only available to the evaluation phase. The file is available read-only and the same file is available to every testcase of the submission. Typically, this file provides a static file that the submission must read to do something.
+* *Initializer* - A program that is executed only once per worker host in the system. In a problem that the submission must interact with other components, the initializers are used to do some initialization. Typical use case is for database problem where the initializer are used to load the data to the database. This is required because each worker may be in different host.
 
 # Checker
 A checker is an executable file. It can be either a script with shebang (e.g., `#!/usr/bin/env python`) or full executable file. The checker communicates with the system via command line arguments and via STDOUT and STDERR. For each testcase, the checker is run after the submission finished its execution successfully, i.e., the submission did not exceed the time limit and did not crash. The full path name of testcases input files, answer files and the output of the submission are passed to the checker via the command line. The system support two types of checker: CMS style and the original cafe-grader style. The different between these two types are the order of the command line argument and how the system expect the output of the checker. 
 
 ## CMS style
 For this style, the `evaluation type` field of the dataset must be  `custom_cms`. The checker is called with following arguments.
-* ARGV[1] - The full path name of the testcase input file.
-* ARGV[2] - The full path name of the output of the submission of the contestant.
-* ARGV[3] - The full path name of the testcase answer file.
+* `ARGV[1]` - The full path name of the testcase input file.
+* `ARGV[2]` - The full path name of the output of the submission of the contestant.
+* `ARGV[3]` - The full path name of the testcase answer file.
 
 The system expects the checker to produce one single line to STDOUT that contains only one floating point number in the range of 0.0 to 1.0, indicate the score for that testcase where 1.0 indicates full score. The actual score for the entire submission depends on the weight of that testcase which is defined in the dataset. In other words, the checker does not need to consider the weight of the testcase.
 
@@ -21,11 +21,11 @@ The checker can optionally produce one line to STDERR. This line is stored as a 
 
 ## cafe-grader style
 For this style, the `evaluation type` field of the dataset must be  `custom_cafe`. The checker is called with following arguments.
-* ARGV[1] - The name of the language of the submission.
-* ARGV[2] - The running number of the testcase.
-* ARGV[3] - The full path name of the testcase input file.
-* ARGV[4] - The full path name of the output of the submission of the contestant.
-* ARGV[5] - The full path name of the testcase answer file.
+* `ARGV[1]` - The name of the language of the submission.
+* `ARGV[2]` - The running number of the testcase.
+* `ARGV[3]` - The full path name of the testcase input file.
+* `ARGV[4]` - The full path name of the output of the submission of the contestant.
+* `ARGV[5]` - The full path name of the testcase answer file.
 
 `ARGV[1]` and `ARGV[2]` are not typically used, however, it is there for backward compatibility.
 
