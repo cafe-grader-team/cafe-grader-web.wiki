@@ -1,3 +1,4 @@
+# Overview
 A problem may have many auxiliary files, associated with a dataset of the problem. There are 4 types of auxiliary files: 
 
 * Checker - A program that is responsible for calculating score of the output of the contestant. With checker, the problem setter can allow 
