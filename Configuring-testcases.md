@@ -18,6 +18,6 @@ The same format can be used to set the `group` and `group_name` by using JSON ob
 * In fact, we can combined the two forms, e.g., `[10,10,10, [20,2]]`.
 * `{"weight": [[10,3],[20,2]]}` have the same effect as the previous example. This one uses JSON object and use the counting form.
 * For JSON, we can combined multiple parameter strings. E.g., `{"group": [1,1,1], "weight": [[10,3],[20,2]]}` sets the first three testcase with the weight `10` and also combine them into the same group numbered `1`.
-* When setting the group_name, the value must be quoted. `{"group_name": [[somchai,4]]}` sets the first four testcases to have group_name of "somchai".
+* When setting the group_name, the value must be quoted. `{"group_name": [["somchai",4]]}` sets the first four testcases to have group_name of "somchai".
 
 
