@@ -37,7 +37,10 @@ GRANT CONNECT ON DATABASE grader_pq TO run_grader_pg;
 GRANT USAGE ON SCHEMA public TO run_grader_pg;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO run_grader_pg;
 
-GRANT pg_read_all_data TO init_grader_pg;
+-- change owner of the database to our init_grader_pg
+ALTER DATABASE grader_pg OWNER TO init_grader_pg;
+GRANT pg_read_all_data TO run_grader_pg;
+
 ```
 
 ### Digital Logic
