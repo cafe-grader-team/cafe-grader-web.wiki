@@ -99,3 +99,81 @@ for num in range(A, B + 1):
         report_wrong("Missing")
 
 report_correct()
+```
+
+## Managers
+
+In many problems, we may want contestants to submit only part of their program. Typically, the problem setter will require contestants to implement specific functions, while the setter themselves provides the code that uses these functions—often handling input/output operations and including the `main()` function. In this case, the problem setter must include a **manager** file in the dataset. Both the contestant's source file and the manager file are compiled (or run) together in the same directory.
+
+### Example
+
+Suppose we want a contestant to implement the C++ function `int max_diff(const vector<int> &a)`, which calculates the maximum difference between two elements of the vector `a`. Additionally, assume that the contestant’s code is in `student.h`. The problem setter would provide a manager file like the following:
+
+```cpp
+#include <iostream>
+#include <vector>
+#include "student.h"
+
+int main() {
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(0);
+    
+    int n;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (int i = 0; i < n; ++i) {
+        std::cin >> a[i];
+    }
+
+    // Calling the contestant's function
+    int result = max_diff(a);
+
+    std::cout << result << std::endl;
+}
+```
+
+In this setup, the manager file includes the necessary headers, handles input reading, and calls the contestant's max_diff function to compute and output the result. The code in the manager file ensures that the contestant’s function is used correctly within the complete program.
+
+It is also possible to integrate the logic of the "checker" directly within the manager file. For example, in the previous example, we could compute the maximum difference directly in the manager, then compare the result to the value returned by the contestant's code. Based on the comparison, we could output predefined messages.
+
+### Example with "Checker" Logic
+
+```cpp
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include "student.h"
+
+int main() {
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(0);
+    
+    int n;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (int i = 0; i < n; ++i) {
+        std::cin >> a[i];
+    }
+
+    // Calculating the maximum difference myself using O(N)
+    int min_value = *std::min_element(a.begin(), a.end());
+    int max_value = *std::max_element(a.begin(), a.end());
+    int correct_result = max_value - min_value;
+
+    // Calling the contestant's function
+    int result = max_diff(a);
+
+    // Checking the result (THIS IS THE CHECKER LOGIC)
+    if (result == correct_result) {
+        std::cout << "YES luius8yag4hlakjsdlfkjd" << std::endl;
+    } else {
+        std::cout << "NO" << std::endl;
+    }
+}
+```
+
+In this example, the manager directly calculates the maximum difference (`correct_result`) from the array, then compares this value to the result returned by the contestant’s function. Based on whether the results match, it prints either "YES" (with some random string) or "NO". This approach integrates both the program logic and the checking mechanism into a single file. In this case, the output file of any testcase is "YES luius8yag4hlakjsdlfkjd" 
+
+The reason that the manager (and the output) includes the random string is to prevent the contestant program to directly print "YES" and just ends the execution bypassing the checker logic.
+
+It is usually better to separate *manager* and *checker* but there is a case when the checker logic is tightly coupling with the manager such that this approach simplify the checker significantly.
