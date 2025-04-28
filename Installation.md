@@ -128,7 +128,49 @@ to
 ```
 4. We also need to reboot, but the next step (Add kernel flags) will also require reboot so we will do it at the next step.
 
-### Add kernel flags
+### Set up kernel parameters
+Isolate suggests several adjustment to the kernel parameters (see https://www.ucw.cz/isolate/isolate.1.html). It also provides
+checking script `isolate-check-environment` which can be run with `sudo isolate-check-environment --execute` to set most of
+the parameters but it won't survive reboot. So, we have to set set most of them as a systemd service. 
+Isolate also comes with its own service that watch for the Linux control group (which is enabled in the next step.)
+
+1. Symlink isolate systemd script. Assuming that the isolate is cloned into `/home/cafe/isolate`
+```bash
+cafe@grader:~$  sudo ln -s /home/cafe/isolate/systemd/isolate.service /etc/systemd/system/
+```
+
+2. Write our own systemd service. Copy the following content into `/etc/systemd/system/set-ioi-isolate.service`
+```
+[Unit]
+Description=Set Transparent Hugepage and Core Pattern Settings for IOI isolate
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "echo never > /sys/kernel/mm/transparent_hugepage/enabled; \
+                      echo never > /sys/kernel/mm/transparent_hugepage/defrag; \
+                      echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/defrag; \
+                      echo core > /proc/sys/kernel/core_pattern;"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+3. Reload the service daemon and make our service start at boot. This does not start our service yet but we will reboot after we set the kernel boot parameters in the next step.
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable set-ioi-isolate.service
+sudo systemctl enable isolate.service
+```
+
+4. Disable the address space randomization. This is done by adding the following line to `/etc/sysctl.d/99-sysctl.conf`
+
+```bash
+# IOI isolate
+kernel.randomize_va_space=0
+```
+
+### Add kernel boot parameters 
 1. Edit the grub config file using `sudo vi /etc/default/grub` and add the following opions to the `GRUB_CMDLINE_LINUX_DEFAULT`
 ```
 cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false
@@ -139,7 +181,7 @@ The line should read as
 GRUB_CMDLINE_LINUX_DEFAULT="cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false"
 ```
 2. Update grub with the new config and reboot.
-```
+```bash
 cafe@grader:~$ sudo update-grub
 cafe@grader:~$ sudo reboot
 ```
@@ -164,7 +206,7 @@ In this guide, we assume that `[base-directory]` is named `cafe_grader` and it s
 4. Install ruby by `rvm install 3.2.1`. The required version might be something else other than 3.2.1, please see `cafe_grader/web/Gemfile` for the specific version.
 5. Download any gem required by the app. This can be done by `cd` into the app directory so that RVM can detect the required ruby version and gemset and use `bundle`
 
-   ```
+   ```bash
    cafe@grader:~$ cd ~/cafe_grader/web
    ruby-3.2.1 - #gemset created /usr/share/rvm/gems/ruby-3.2.1@grader
    ruby-3.2.1 - #generating grader wrappers..............
@@ -179,29 +221,29 @@ In this guide, we assume that `[base-directory]` is named `cafe_grader` and it s
 These step must be done only on the db/web host. For grader process hosts, please skip 
 
 5. Rails need a master key file to be created at `config/master.key`. This can be set up easily by 
-   ```
+   ```bash
    cafe@grader:~/cafe_grader/web$ rails credentials:edit
    ```
    Noted that you might need to set an EDITOR environment variable. In that case, invoke the command by `EDITOR=nano rails -e production credentials:edit`
 5. Setup the database
-   ```
+   ```bash
    cafe@grader:~/cafe_grader/web$ rails db:setup DISABLE_DATABASE_ENVIRONMENT_CHECK=1 RAILS_ENV=production 
    cafe@grader:~/cafe_grader/web$ rails db:seed RAILS_ENV=production 
    ```
 5. Precompile the asset.
-   ```
+   ```bash
    cafe@grader:~/cafe_grader/web$ rails assets:precompile RAILS_ENV=production 
    ```
 ## Grader process
 For a host that will run the grader processes, we need to start a grader process and setup a cronjob that watch and re-start the process when needed.
 1. Start the grader process. The following command start 4 grader processes. You can adjust the number to match your hardware. We suggest using #core - 2 for a dedicated grader process host. 
 
-   ```
+   ```bash
    cafe@grader:~/cafe_grader/web$ RAILS_ENV=production rails r "Grader.restart(4)"
    ```
 
 2. Setup watchdog crontab by
-   ```
+   ```bash
    cafe@grader:~/cafe_grader/web$ whenever --update-crontab
    ```
 
