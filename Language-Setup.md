@@ -14,7 +14,28 @@ Languages in this group only requires some package installation. Use `sudo apt i
 
 For convenience, use the following command to install all required package.
 ```
-cafe@grader:~$ sudo apt install ghc g++ openjdk-18-jdk fpc php-cli php-readline golang-go cargo
+cafe@grader:~$ sudo apt install ghc g++ openjdk-18-jdk fpc php-cli php-readline golang-go cargo python3-venv
+```
+
+### Python3
+In most modern system, it is recommend to use Python Virtual Environment (`venv`).
+
+**Quick and Dirty Fix**
+
+```
+# We fix /venv/ as a Virtual Environment directory
+sudo mkdir /venv
+sudo chmod 777 /venv
+
+# Set up the venv environment for Grader
+python3 -m venv /venv/grader
+
+# We might need to install numpy, if we allow contestant to use it
+# First, activate the grader virtual environment
+source /venv/grader/bin/activate
+
+# Install required package
+pip install numpy
 ```
 
 ## Domain Specific
