@@ -101,7 +101,13 @@ This step is required for any host that will run the grading process. If you use
 We run each submission under a container. We use [ioi/isolate](https://github.com/ioi/isolate) and it need to be installed manually. The required step for download and installation is shown below. However, you might need to setup additional kernel flag and some system configuration to ensure reproducibility of the result.
 
 ## Download and install ioi/isolate
-Basically, this download isolate source code into `~/isolate` then compile and copy it into the necessary directory. Please see [ioi/isolate](https://github.com/ioi/isolate) for additional notes and comment.
+First, we need to install some dependencies.
+
+```
+cafe@grader:~$ sudo apt install libcap-dev libsystemd-dev
+```
+
+Basically, this download isolate source code into `~/isolate` then compile and copy it into the necessary directory. Please see [ioi/isolate](https://github.com/ioi/isolate) for additional notes and comment. 
 ```
 cafe@grader:~$ git clone https://github.com/ioi/isolate.git
 cafe@grader:~$ cd isolate
