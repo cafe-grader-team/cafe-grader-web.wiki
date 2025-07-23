@@ -55,16 +55,24 @@ This is very important.
 # Preparing a database
 We need a mysql database and a user/password. For demonstration, we will use a database named `grader` with user/pass as `grader_user`/`grader_pass`. Please adjust accordingly.
 
+cafe-grader also use solid_queue via database back end, we then need the database named `grader_queue` as well. 
+
 ```
 cafe@grader:~$ sudo mysql -u root
 
 mysql> create database grader;
 Query OK, 1 row affected (0.00 sec)
 
+mysql> create database grader_queue;
+Query OK, 1 row affected (0.00 sec)
+
 mysql> create user grader_user@localhost identified by 'grader_pass';
 Query OK, 0 rows affected, 1 warning (0.00 sec)
 
 mysql> grant all privileges on grader.* to grader_user@localhost;
+Query OK, 0 rows affected, 1 warning (0.00 sec)
+
+mysql> grant all privileges on grader_queue.* to grader_user@localhost;
 Query OK, 0 rows affected, 1 warning (0.00 sec)
 
 mysql> flush privileges;
@@ -177,15 +185,20 @@ kernel.randomize_va_space=0
 ```
 
 ### Add kernel boot parameters 
+As of version 1.10.1, Isolate requires cgroup version 2 which is the default for Ubuntu 24.04. However, for earlier Ubuntu, we might need `swapaccount=1 systemd.unified_cgroup_hierarchy=1` option in GRUB. The following step show what should be configured for Ubuntu 24.04. 
+
 1. Edit the grub config file using `sudo vi /etc/default/grub` and add the following opions to the `GRUB_CMDLINE_LINUX_DEFAULT`
 ```
-cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false
+cgroup_enable=memory
 ```
 The line should read as 
 
 ```
-GRUB_CMDLINE_LINUX_DEFAULT="cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false"
+GRUB_CMDLINE_LINUX_DEFAULT="cgroup_enable=memory"
 ```
+
+  * If you are on earlier version, you might need to enable cgroup v2 by using `GRUB_CMDLINE_LINUX_DEFAULT="cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=1"` instead
+
 2. Update grub with the new config and reboot.
 ```bash
 cafe@grader:~$ sudo update-grub
@@ -257,8 +270,39 @@ Be noted that the directory `~/cafe_grader/judge/isolate_submission` will be fil
    ```
    0 2 * * * find /home/grader/cafe_grader/judge/isolate_submission/ -maxdepth 1 -mtime +1 -exec rm -rf {} \;
    ```
+## Set up solid queue dispatcher
+The solid queue is a queue system for cafe-grader. It requires separated dispatcher which can be started by `rails solid_queue:start`. However, we need it to start automatically at boot. Assuming systemd init process on Ubuntu 24.04, create a file `/etc/systemd/system/solid_queue.service`
 
-# Setup apache and phusion passenger
+```ini
+[Unit]
+Description=Solid Queue for my_app
+After=network.target
+
+[Service]
+# The user that runs your Rails application
+User=cafe # <-- change to your Linux user name
+
+# The directory where your Rails application is deployed
+WorkingDirectory=/home/cafe/cafe-grader/web
+
+ExecStart=/bin/bash -lc 'bundle exec rails solid_queue:start'
+
+# Set the Rails environment to production
+Environment=RAILS_ENV=production
+
+# Restart the service if it fails
+Restart=on-failure
+RestartSec=5s
+
+# Standard output and error logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+# Setup Apache and Phusion passenger
 Please follow the guide shown in <https://www.phusionpassenger.com/docs/tutorials/deploy_to_production/>
 
 # Langauge Setup
