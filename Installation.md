@@ -239,16 +239,36 @@ In this guide, we assume that `[base-directory]` is named `cafe_grader` and it s
 ## Setting up initial data
 These step must be done only on the db/web host. For grader process hosts, please skip 
 
-5. Rails need a master key file to be created at `config/master.key`. This can be set up easily by 
+1. Rails need a master key file to be created at `config/master.key`. This can be set up easily by 
    ```bash
    cafe@grader:~/cafe_grader/web$ rails credentials:edit
    ```
    Noted that you might need to set an EDITOR environment variable. In that case, invoke the command by `EDITOR=nano rails -e production credentials:edit`
-5. Setup the database
+2. Setup the database
    ```bash
    cafe@grader:~/cafe_grader/web$ rails db:setup DISABLE_DATABASE_ENVIRONMENT_CHECK=1 RAILS_ENV=production 
    cafe@grader:~/cafe_grader/web$ rails db:seed RAILS_ENV=production 
    ```
+3. Install Node.js and yarn 4. They are required for building the asset pipeline. 
+
+1. We install them from NodeSource. We choose v22 but later version should work fine.
+
+    ```
+    cafe@grader:~$ cd ~
+    cafe@grader:~$ curl -sL https://deb.nodesource.com/setup_22.x -o nodesource_setup.sh
+    cafe@grader:~$ sudo bash nodesource_setup.sh
+    cafe@grader:~$ sudo apt install nodejs
+    ```
+
+5. Enable corepack for installation of latest Yarn
+
+    ```
+    cafe@grader:~$ sudo corepack enable
+    cafe@grader:~$ corepack prepare yarn@stable --activate 
+    cafe@grader:~$ cd cafe_grader/web
+    cafe@grader:~/cafe_grader/web$ yarn
+    ```
+
 5. Precompile the asset.
    ```bash
    cafe@grader:~/cafe_grader/web$ rails assets:precompile RAILS_ENV=production 
