@@ -295,15 +295,16 @@ The solid queue is a queue system for cafe-grader. It requires separated dispatc
 
 ```ini
 [Unit]
-Description=Solid Queue for my_app
+Description=Solid Queue for cafe-grader
 After=network.target
 
 [Service]
 # The user that runs your Rails application
-User=cafe # <-- change to your Linux user name
+# !!! change to your Linux user name !!!
+User=cafe 
 
 # The directory where your Rails application is deployed
-WorkingDirectory=/home/cafe/cafe-grader/web
+WorkingDirectory=/home/cafe/cafe_grader/web
 
 ExecStart=/bin/bash -lc 'bundle exec rails solid_queue:start'
 
@@ -320,6 +321,13 @@ StandardError=journal
 
 [Install]
 WantedBy=multi-user.target
+```
+
+Finally, reload and enable the service
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable solid_queue
 ```
 
 # Setup Apache and Phusion passenger
