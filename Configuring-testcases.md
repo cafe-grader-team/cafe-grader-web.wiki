@@ -43,14 +43,14 @@ You can set **`weight`**, **`group`**, or **`group_name`** this way.
 ```
 
 * This sets both the `weight` and `group`.
-* Assigns values in bulk and bundle the same bulk into the same group.
+* Assigns values in bulk and automatically bundle testcases in the same bulk into the same group.
 * `c1` = number of testcases, `v1` = weight value. These `c1` testcases will be grouped together.
 * Example: `[[3, 10], [2, 20]]` means first 3 testcases → weight `10` and bundled into `Group 1`, next 2 testcases → weight `20` and bundled into `Group 2`.
 * This follows the format of IOI CMS (https://cms.readthedocs.io/en/v1.4/Score%20types.html#groupmin)
 
 ### 3. JSON Object Form
 
-```json
+```
 {
   "property_name": array_or_counting_form
 }
