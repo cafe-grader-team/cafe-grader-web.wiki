@@ -1,23 +1,81 @@
-# Editing testcase's configuration
 
-Each testcase has several properties.
-* `num`: is the numbering of each testcase. Testcases in the same group is sorted by this value.
-* `code_name`: is the name of the testcase. This is usually derived from the filename of the testcase when importing.
-* `group`: is the group numbering of the testcase. Testcases having the same group will be grouped together.
-* `group_name`: is just a naming of the group. Be noted that this value is not used in grouping. Only *group* value is used. Testcases from different groups can have the same group_name without any problem.
-* `weight`: is maybe the most important value. This is the weight of this testcase.
+# Configuring Testcases
 
-To set weight, group_name or group of the testcase, we can use testcase params setting. Input the parameter setting command into the parameter textbox and click `set`. The parameter must follow a specific form. The most basic form is an array following the format of IOI CMS (https://cms.readthedocs.io/en/v1.4/Score%20types.html#groupmin). For example, `[w1, w2, ..., wk]` will set the weight of the first testcase to `w1` and the second testcase to `w2` and so on. Another form is a counting form, `[[c1,w1],[c2,w2],...,[ck,wk]]` which set the first `c1` testcases with weight `w1` and the next `c2` testcases with the weight `w2`. The counting form is convenient when we want to set multiple testcases with the same value.
+Each testcase in *cafe-grader* has several configurable properties. You can adjust them through the **Testcase Params** interface.
 
-The same format can be used to set the `group` and `group_name` by using JSON object string as a parameter. The key must be either "weight", "group", "group_name" and the value is the parameter array described earlier. For example, `[10, 20, 30]` parameters array which set the first three testcases with the weight of 10, 20 and 30 respectively has the same effect as `{"weight": [10, 20, 30]}`. See the example section for more detail`
 
-# Example
+## Testcase Properties
 
-* The parameter of `[10,10,10,20,20]` sets the first three testcases with weight 10 and the next twos with 20. The rest of the testcases are ignored.
-* Using the counting form, the previous parameter can be written as `[[10,3], [20,2]]`.
-* In fact, we can combined the two forms, e.g., `[10,10,10, [20,2]]`.
-* `{"weight": [[10,3],[20,2]]}` have the same effect as the previous example. This one uses JSON object and use the counting form.
-* For JSON, we can combined multiple parameter strings. E.g., `{"group": [1,1,1], "weight": [[10,3],[20,2]]}` sets the first three testcase with the weight `10` and also combine them into the same group numbered `1`.
-* When setting the group_name, the value must be quoted. `{"group_name": [["somchai",4]]}` sets the first four testcases to have group_name of "somchai".
+| Property     | Description                                                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `num`        | The order/index of the testcase. Testcases in the same group are sorted by this value.|
+| `code_name`  | The name of the testcase, usually based on the testcase filename when imported. This is **only for display**. |
+| `group`      | Numeric group ID. Testcases with the same `group` value are bundled together to form a grouped testcase.|
+| `group_name` | A human-friendly label for a group. This is **only for display**. Grouping logic uses `group`. You may reuse the same `group_name` for different groups. |
+| `weight`     | The scoring weight of the testcase, controlling how much it contributes to the total score.|
 
+
+## How to Set Properties
+
+1. Go to the Problem Edit page of a specific problem and click on the "Testcases" tab under the "Datasets" section. There will be the **Testcase config** field.
+2. Enter a parameter string using one of the supported formats below.
+3. Click **Set** to apply.
+
+You can set **`weight`**, **`group`**, or **`group_name`** this way.
+
+---
+
+## Parameter Formats
+
+### 1. Simple Array
+
+```text
+[w1, w2, w3, ..., wk]
+```
+* This sets only `weight` but not any other property.
+* Assigns values sequentially.
+* Example: `[10, 20, 30]` sets the first testcase’s weight to `10`, the second to `20`, the third to `30`.
+
+### 2. Counting (Run-Length) Form
+
+```text
+[[c1, v1], [c2, v2], ..., [ck, vk]]
+```
+
+* This sets both the `weight` and `group`.
+* Assigns values in bulk and bundle the same bulk into the same group.
+* `c1` = number of testcases, `v1` = weight value. These `c1` testcases will be grouped together.
+* Example: `[[3, 10], [2, 20]]` means first 3 testcases → weight `10` and bundled into `Group 1`, next 2 testcases → weight `20` and bundled into `Group 2`.
+* This follows the format of IOI CMS (https://cms.readthedocs.io/en/v1.4/Score%20types.html#groupmin)
+
+### 3. JSON Object Form
+
+```json
+{
+  "property_name": array_or_counting_form
+}
+```
+
+* `property_name` must be **one of**: `weight`, `group`, or `group_name`.
+* The value can be either a simple array or a counting form. For the run-length form, the value is assigned to the specific property only without setting the group.
+* Multiple properties can be set together.
+
+## Examples
+
+| Input                                           | Effect                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| `[10,10,10,20,20]`                              | First 3 testcases → weight 10, next 2 → weight 20.              |
+| `[[3,10],[2,20]]`                               | Same as above using counting form.                              |
+| `{"weight": [[3,10],[2,20]]}`                   | Uses JSON object to set weights.                                |
+| `{"group": [1,1,1], "weight": [[3,10],[2,20]]}` | First 3 testcases → group 1 with weight 10, next 2 → weight 20 **without changing their groups.** |
+| `{"group_name": [[4,"somchai"]]}`               | First 4 testcases → group\_name `"somchai"`.                    |
+
+---
+
+## Notes & Tips
+
+* **Grouping logic:** Only `group` (numeric) determines grouping. `group_name` is just a label.
+* **Partial lists:** If you provide fewer entries than the total number of testcases, the remaining testcases keep their old configuration.
+* **Strings:** Always use quotes around strings in JSON (e.g. `"somchai"`).
+* **Combining properties:** JSON form lets you update multiple properties in a single parameter string.
 
