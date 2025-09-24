@@ -20,12 +20,12 @@ cafe@grader:~$ sudo apt upgrade
 
 Next, install all required package via apt
 ```
-cafe@grader:~$ sudo apt install apache2 apache2-dev mysql-server git software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs postgresql postgresql-server-dev-all
+cafe@grader:~$ sudo apt install apache2 apache2-dev mysql-server git software-properties-common mysql-server libmysqlclient-dev libcap-dev apt-transport-https nodejs postgresql postgresql-server-dev-all unzip
 ```
 
 We also need to install package for supported programming languages.
 ```
-cafe@grader:~$ sudo apt install ghc g++ openjdk-18-jdk fpc php-cli php-readline golang-go cargo
+cafe@grader:~$ sudo apt install ghc g++ openjdk-18-jdk fpc php-cli php-readline golang-go cargo python3-venv
 ```
 
 
@@ -233,7 +233,7 @@ In this guide, we assume that `[base-directory]` is named `cafe_grader` and it s
    ```
 2. Set up the config files. There are 3 config files: `config/application.rb`, `config/database.rb` and `config/worker.yml`, each has it own example as `config/xxx.yy.SAMPLE` 
    1. For `application.rb` nothing is really need to be updated except for the `config.time_zone` options to match the server timezone.
-   2. For `database.rb`, you should edit the username, password and database name to match ones in your setting. Be noted that you might need to edit the host address if you use multiple host setup.
+   2. For `database.yml`, you should edit the username, password and database name to match ones in your setting. Be noted that you might need to edit the host address if you use multiple host setup.
    3. For `worker.yml`, you should edit the `web:` key to match the URL of your cafe-grader website.
 
 ## Setting up initial data
