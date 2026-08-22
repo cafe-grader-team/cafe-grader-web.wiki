@@ -41,8 +41,8 @@ question.
 ### 1. Problem → **Available**
 The master switch for a single problem.
 - **OFF** ⇒ hidden from **students and reporters**. The group's **editors still
-  see it** (so they can work on a draft or a taken-down problem), and admins see
-  it everywhere.
+  see it** (so they can work on a draft or a taken-down problem — and can even
+  test-submit it from the web UI), and admins see it everywhere.
 - Use it to take a problem out of circulation.
 
 ### 2. Group → **Enabled**
@@ -70,11 +70,12 @@ A softer, **student-only** hide for one problem *within one group*.
 | View reports (scores) | — | ✗ | ✓ | ✓ |
 | View others' submissions | ✗ | ✗ | ✓ | ✓ |
 | Edit the problem | — | — | ✓ | ✓ |
-| Submit the problem | ✗ | ✗ | ✗ | ✗ |
+| Submit the problem | ✗ | ✗ | ✓\* | ✓ |
 
 → Hidden from **students and reporters**; the group's **editors** (and admins)
-still see and manage it. Nobody can *submit* an unavailable problem — it's out
-of circulation.
+still see and manage it. Students and reporters cannot *submit* an unavailable
+problem — it's out of circulation for them; the group's editors can still
+test-submit it\*.
 
 **When a group is `Enabled = OFF` (archived):**
 
@@ -90,10 +91,26 @@ tagged **"archived"**; reporters don't see it at all.
 
 | Function | Member | Reporter | Editor | Admin |
 |---|:--:|:--:|:--:|:--:|
-| Submit / see the problem | ✗ | — | — | ✓ |
+| See the problem | ✗ | ✓ | ✓ | ✓ |
+| Submit the problem | ✗ | ✗ | ✓\* | ✓ |
 | View reports / submissions / edit | — | ✓ | ✓ | ✓ |
 
-→ Hides the problem from **students only**; staff keep access.
+→ Hides the problem from **students only**; staff keep access (and the group's
+editors can still test-submit it\*).
+
+\* **Editor test-submit:** an editor can submit to a draft or hidden problem
+*in their own groups* from the **web UI** — useful for testing before release.
+The JSON API currently refuses these submissions (the web behavior is the
+authoritative one).
+
+## When group mode is off
+
+Everything above assumes **group mode** is on (`system.use_problem_group`) —
+the normal setup for running courses. With group mode **off**, groups,
+per-group roles, and both *Enabled* switches are ignored entirely: every
+enabled user — even one in no group — sees and can submit every **Available**
+problem, and unavailable problems are admin-only. (Contest mode replaces these
+rules wholesale for the entire site; it will be documented separately.)
 
 ## Common tasks
 
