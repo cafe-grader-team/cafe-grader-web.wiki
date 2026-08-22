@@ -19,6 +19,10 @@ So "being a reporter" is **not** a global switch — it's something you are *in 
 specific group*. To let someone report on a course, you add them **to that
 group** with the Reporter role.
 
+A group membership also has its own **enabled** flag. A *disabled* membership
+grants no role at all — not member, reporter, or editor — so disabling the row
+is a full per-group revocation without removing the person from the group.
+
 ## Roles at a glance
 
 | Role | Where it applies | What they can do |
@@ -99,9 +103,9 @@ tagged **"archived"**; reporters don't see it at all.
 editors can still test-submit it\*).
 
 \* **Editor test-submit:** an editor can submit to a draft or hidden problem
-*in their own groups* from the **web UI** — useful for testing before release.
-The JSON API currently refuses these submissions (the web behavior is the
-authoritative one).
+*in their own groups* — useful for testing before release. This applies
+everywhere a submission can be started: the web UI, the JSON API, and starting
+a viva.
 
 ## When group mode is off
 
