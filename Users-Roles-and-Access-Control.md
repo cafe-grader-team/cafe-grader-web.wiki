@@ -5,12 +5,9 @@ user can hold, and the three on/off switches that decide whether a problem or a
 whole course is visible. If you've ever wondered *"why does my TA see an empty
 report?"* — the answer is here.
 
-> **Visual companion — [Who Sees What](https://nattee.github.io/cafe-grader-web/guide/authorization.html):**
+> **Visual companion — [Who Sees What](https://cafe-grader-team.github.io/cafe-grader-web/guide/authorization.html):**
 > the same rules rendered as a role matrix and permission flowcharts, useful
-> when you want to see the whole picture at once rather than read it. It is
-> currently served from the development fork
-> ([`nattee/cafe-grader-web`](https://github.com/nattee/cafe-grader-web)) and
-> will move to this organisation's own Pages site once that is enabled.
+> when you want to see the whole picture at once rather than read it.
 
 ## Two layers of access
 
