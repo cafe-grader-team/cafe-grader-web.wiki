@@ -48,6 +48,17 @@ the AI grader, which obeyed it instead of returning a score, and the
 session failed. Write your briefing as pure content — rubric, model
 answers, persona — and leave the guardrails to the platform.
 
+### Test-driving a viva
+
+Before students see a viva, sit it yourself. The problem edit page shows a
+**Test-drive** button for viva problems (editors of the problem's group and
+admins). It starts a normal interview with the normal examiner and grader,
+but the session is marked as a test-drive: it is left out of every report,
+score table and cost figure, it does not count against your daily starts,
+and you can restart it as often as you like. Test-drives are listed under
+**Test-drives** in the Viva Exam card of the edit page; students cannot see
+them, even on problems that share transcripts.
+
 ## Conduct profiles
 
 If you're writing several vivas for the same course and want them to share
@@ -121,11 +132,23 @@ discussing with a student, or worth tightening your briefing against.
 
 ## Regrading and retakes
 
-If a grade looks wrong — for example the AI grader returned prose instead
-of a proper score, or you think a stronger model would do better — you can
-re-run grading on the same transcript without asking the student to redo
-the interview, optionally picking a different (usually stronger) grading
-model.
+If a grade looks wrong — the AI grader returned prose instead of a score, or
+you think a stronger model would do better — open the session and use
+**Re-run grading** on the Admin card, optionally with a different (usually
+stronger) grading model. The student does not redo the interview. Three
+things to know:
+
+- **Nothing is lost.** Every grading run is kept in the **Grade history**
+  table under the button, with its model, total and outcome. The current run
+  is the one that counts; **Make current** on any earlier run puts that grade
+  back.
+- **Keep the higher grade** is ticked by default: if the new run scores
+  lower, the student keeps their current grade and the run is filed as
+  "lower". Untick it only when the old grade is wrong in kind, not merely
+  different. A run that fails never removes an existing grade.
+- **Whole classes** are regraded in one batch by your platform administrator
+  (`viva:regrade`, optionally for one contest); it applies the same
+  keep-the-higher rule to every session and can be reverted.
 
 If you want to give a student a clean second attempt, use "Archive and
 allow retake." The old attempt is kept for your records but no longer
@@ -156,8 +179,11 @@ contest.
 **Grading lag at the bell.** Grading happens after the interview ends, and
 it takes real time — the AI grader has to read the whole transcript and
 produce a score. Don't pull your final contest results the instant a window
-closes. Check the grading-queue page first and wait until no viva jobs are
-still running, then pull your tables.
+closes. After the bell, click **Finish open vivas** on the contest page and
+watch the status badge beside it: it shows how many sessions are still being
+graded and updates itself every few seconds. Pull your tables once it reads
+**All vivas graded**. If it shows grader errors, those sessions' grading
+failed; open each one and use **Re-run grading** first.
 
 **If you're developing or testing this locally:** the AI examiner and
 grader only respond when the server is running in the deployment mode that
