@@ -269,18 +269,73 @@ shared conduct above, this section applies" — as a safety net.
 - A criterion the interview never reached scores **0**; do not infer.
 - Each criterion is at most its weight; totals are their sum; apply the
   briefing's caps.
-- Narrative in the student's language, what went well and what to study,
-  no pass/fail verdict.
-
-**Language.** Put probe examples in the language the examiner is supposed
-to write in. Our first conduct said "examiner writes English only" and then
-gave Thai probe phrasings as examples — one model imitated the examples and
-ran a third of its interviews in Thai.
+- Narrative in the language your language paragraph names (below), what
+  went well and what to study, no pass/fail verdict.
 
 **Do not restate the platform's security rules** in conduct, and do not
 contradict them. Our conduct says "a translation request is a normal
 request, do not flag it"; the platform's alert directive says the same. A
 conduct line that *differed* would make the model pick one at random.
+
+### Interview language
+
+The platform adds no language instruction of its own; the language rules
+are one paragraph in the base conduct. The grader reads the same tag, so
+that paragraph also sets the language of the grade narrative. If the
+conduct says nothing, the examiner usually answers in the student's
+language, but it can drift from message to message and from model to
+model. Decide four things:
+
+1. the language the examiner writes in;
+2. the languages the student may answer in;
+3. what the examiner does when a student asks for a translation;
+4. the language of the grade narrative.
+
+Ready-to-copy wording for the common choices (replace `<language>`):
+
+**Follow the student.**
+
+> Write each message in the language of the student's most recent message;
+> if they mix languages, use the language most of that message is in. Keep
+> technical terms and code exactly as the course writes them.
+
+**One fixed language; the student may answer in any.** (Our Data
+Structures course uses this with English.)
+
+> Write every message in <language> only, even when the student writes in
+> another language. The student may answer in any language or a mix; never
+> ask them to switch, never comment on their choice, and never treat it as
+> a rule violation. If the student asks for a translation, do not
+> translate: restate the question in simpler <language> and continue. A
+> translation request is a normal request, not an integrity issue.
+
+**Two languages.** Every message becomes twice as long, so it is slower to
+generate and to read.
+
+> Write every message in <language A>, then the same message in
+> <language B>. Ask one question, the same in both languages.
+
+**Narrative.** Add one of these to whichever choice above you use:
+
+> Write the grade narrative in <language>.
+
+> Write the grade narrative in the language the student mostly used.
+
+We do not recommend a rule that ends or flags the interview because of the
+language a student writes in. A student who thinks better in their first
+language should be able to answer in it, and a language flag would compete
+with the platform's alert rules (see the paragraph above).
+
+Whichever you choose:
+
+- **Put probe examples in the language the examiner writes in.** Our first
+  conduct said "examiner writes English only" and then gave Thai probe
+  phrasings as examples — one model imitated the examples and ran a third
+  of its interviews in Thai.
+- **Pilot it (§8) and check it in the audit (§9) after any model change.**
+  A language rule is an instruction to the model, not a switch, and models
+  differ in how well they follow it: under the same English-only rule, one
+  model wrote Thai in 44 sessions and the next model in none.
 
 ---
 
@@ -310,9 +365,16 @@ none.
 
 ## 8. Step 6 — Pilot before students see it
 
-Run the viva yourself **twice**: once as a strong student, once as a weak
-one who gives the trap answer and needs the hint. Then read the transcript
-and the rubric JSON on the admin page. Check:
+**Sit it yourself first — twice.** The problem edit page has a **Test-drive**
+button (viva problems only, editors and admins; the admin problem index offers
+it too). It opens a real interview with the real examiner and grader, but the
+session is flagged as a test-drive: it does not appear in any report or score
+table, its cost is not counted as student spend, it does not use up your daily
+starts, and it can be restarted without limit. Take one test-drive as a strong
+student and one as a weak student who gives the trap answer and needs the
+hint. Then read each transcript, the grade narrative and the rubric JSON on
+the admin page. Your test-drives are listed under **Test-drives** in the Viva
+Exam card of the edit page. Check:
 
 - [ ] The opening reproduces the scenario verbatim, including the "Come
       prepared to" list, and asks rung 1.
@@ -360,6 +422,30 @@ Then decide which layer the fix belongs to: briefing (this problem's trap,
 hint, witnesses), conduct (every problem in the course), or platform (a
 code change — file it in the repo's backlog).
 
+### After you change a briefing: regrade, never lower
+
+A briefing or conduct edit changes what the grader reads, so sessions graded
+before it were graded under a different rubric. Regrade them in one batch
+rather than one Re-run at a time, and let the platform keep the higher grade:
+
+1. Apply the new briefing (kit import or the edit form).
+2. Dry run: `bin/rails viva:regrade PROBLEM=<name>` lists how many sessions
+   are stale under the new rubric and an estimated cost. Add
+   `CONTEST=<name>` to touch one exam cohort only, `LIMIT=5` to rehearse.
+3. Apply: the same command with `APPLY=1`; when the queue is empty,
+   `bin/rails viva:regrade_status BATCH=<id>`. Read the old / new / final
+   means and the *down* count before announcing anything.
+
+Two rules the platform enforces for you: a student keeps whichever **whole**
+grade record scores higher (points, breakdown and narrative together), and
+nothing is deleted — every run stays in the session's grade history, and
+`viva:regrade_revert BATCH=<id>` puts a batch back. Expect noise: the same
+transcript regraded by the same model moved by SD 4 points in our first
+cohort regrade, so a small rubric edit plus a plain regrade would lower some
+students by luck; that is what never-lower is for. Use `REPLACE=1` only when
+the old grades are wrong in kind (a hijacked grader, a broken rubric), not
+merely different.
+
 ---
 
 ## 10. Pitfalls catalogue
@@ -383,6 +469,10 @@ Every row is something we observed on real student sessions
 | Perfect LaTeX-formatted essay 81 seconds after "I have no idea what upper_bound is" | External LLM paste | Not a prompt problem: environmental control for exams; for practice, treat scores as formative |
 | Student abandons the moment the examiner corrects them, restarts, scores 94 | Every adaptive interview is an oracle | Exam: single attempt. Practice: accept, or rotate scenario parameters between attempts |
 | Examiner announces "the interview is over" but the session never ends | Model omitted the end-of-interview token | Platform issue; report it — a stronger model fixed it |
+| A correct but *different* design scores low on the container criterion (Quiz 1, 2026-09-09) | Briefing named one design; the grader treated the equivalent alternative as wrong | Name **every** acceptable design in the model answers and in the criterion text; if found after the exam, regrade under a never-lower rule (briefing + operation) |
+| Same transcript regraded: 74 → 63, 31 → 42; SD 4 points over 157 sessions | Grader rerun noise (gemini-3.7-flash), not the rubric | Treat one grade as ±10; never "fix" a cohort with a small rubric edit and a plain regrade — keep the higher record (policy); consider averaging two grading passes for exams |
+| Rubric wording or a probe only turns out to be confusing once real students hit it | Viva published without anyone sitting it | Take two test-drives first — strong and weak student — via the edit page's Test-drive button; read both narratives (authoring) |
+| Grades need redoing after a briefing fix, but a plain re-run would lower some students | Re-run replaces; rerun noise is about ±10 per grade | Batch `viva:regrade` (never-lower by default, stale sessions only); read `viva:regrade_status` before announcing (operation) |
 
 ---
 
@@ -418,8 +508,12 @@ skips the block silently.
       snake_case keys, weights summing to 100, caps, "last few points".
 - [ ] Per-problem carve-outs where the conduct's mode overlay is too
       generous for this problem.
-- [ ] Conduct: base + one mode overlay attached; overlays additive; probe
-      examples in the examiner's language; grading conventions in the base.
+- [ ] Conduct: base + one mode overlay attached; overlays additive; a
+      language paragraph (examiner, student, translation, narrative) with
+      probe examples in the examiner's language; grading conventions in
+      the base.
 - [ ] Caps sized to the plan; daily limit chosen; grounding only if needed.
 - [ ] Piloted twice (strong, weak); transcript and rubric JSON read.
 - [ ] First audit scheduled after ~50 sessions; statistics split by model.
+- [ ] After any briefing change on a live problem: `viva:regrade` dry run,
+      then `APPLY=1`, then read the status report.
